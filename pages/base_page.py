@@ -10,6 +10,11 @@ class BasePage:
     def __init__(self, page: Page):
         self.page = page
 
+    def _log(self, msg: str):
+        logger = getattr(self, "logger", None)
+        if logger:
+            logger.info(msg)
+
     # ==========================================================
     # BASIC ELEMENT INTERACTIONS
     # ==========================================================
