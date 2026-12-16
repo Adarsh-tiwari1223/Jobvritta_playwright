@@ -10,7 +10,7 @@ A robust test automation framework built with Playwright and Python for testing 
 - **Comprehensive Base Page** - Universal element interactions, dropdowns, date pickers, toast messages
 - **Smart Error Detection** - Automatic validation error capture
 - **Detailed Logging & Screenshots** - Complete test execution tracking
-- **HTML Reports** - Beautiful test reports with organized screenshots
+- **Allure Reports** - Rich interactive reports with steps, history, trends and screenshots
 - **Dynamic Test Data** - Auto-generated job titles, skills, rates, and descriptions
 
 ## 📁 Project Structure
@@ -35,9 +35,9 @@ Jobvritta_playwright/
 │   ├── yaml_loader.py    # Configuration loader
 │   └── test_data_generator.py # Test data generation
 ├── reports/
-│   ├── screenshots/      # Test screenshots
-│   ├── test.log         # Test execution logs
-│   └── report.html      # HTML test reports
+│   ├── screenshots/      # Test screenshots (auto-attached to Allure on failure)
+│   ├── allure-results/   # Raw Allure result files
+│   └── test.log         # Test execution logs
 ├── .env                  # Secure credentials (not in git)
 ├── .gitignore           # Git ignore rules
 ├── pytest.ini          # Pytest configuration
@@ -113,9 +113,6 @@ python -m pytest tests/ -m smoke -v -s
 
 # Regression tests only
 python -m pytest tests/ -m regression -v -s
-
-# With HTML report
-python -m pytest tests/ --html=reports/report.html --self-contained-html -v -s
 ```
 
 ### Specific Test File
@@ -193,25 +190,49 @@ sales_page.post_requirement(client_name, **data)
 
 ## 📊 Reporting
 
-### HTML Reports
+### Allure Reports
+
+#### Install Allure CLI (one-time)
 ```bash
-python -m pytest tests/ --html=reports/report.html --self-contained-html -v
+# Windows via Scoop
+scoop install allure
+
+# Or via npm
+npm install -g allure-commandline
+```
+
+#### Run tests & generate report
+```bash
+# Run tests (results saved to reports/allure-results/)
+python -m pytest tests/ -v -s
+
+# Serve interactive report in browser
+allure serve reports/allure-results
+
+# Or generate static report
+allure generate reports/allure-results -o reports/allure-report --clean
+allure open reports/allure-report
+```
+
+### What's in the Allure Report
+- **Features & Stories** — tests grouped by `@allure.feature` and `@allure.story`
+- **Steps** — every page method shown as a named step with pass/fail status
+- **Screenshots** — auto-attached on test failure
+- **History & Trends** — pass/fail trends across runs
+- **Logs** — full execution log per test
+
+### Report Structure
+```
+reports/
+├── screenshots/          # Failure screenshots
+├── allure-results/       # Raw result files (input to allure CLI)
+└── test.log             # File-based execution log
 ```
 
 ### Logs & Screenshots
 - **Console output**: Real-time with `-s` flag
 - **File logging**: `reports/test.log`
-- **Screenshots**: `reports/screenshots/`
-
-### Report Structure
-```
-reports/
-├── screenshots/
-│   ├── debug_page.png
-│   └── screenshot_*.png
-├── test.log
-└── report.html
-```
+- **Screenshots**: `reports/screenshots/` — also auto-attached to Allure on failure
 
 ## 🎯 Best Practices
 
